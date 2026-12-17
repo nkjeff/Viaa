@@ -12,10 +12,11 @@ android {
         applicationId = "com.nkjeff.viaa"
         minSdk = 24
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
 
         // The app is intentionally supported only on arm64-v8a devices.
+        // The small JNI marker also makes the ABI requirement explicit at runtime.
         ndk {
             abiFilters += listOf("arm64-v8a")
         }
@@ -36,6 +37,7 @@ android {
         }
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
