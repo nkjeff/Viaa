@@ -42,7 +42,7 @@ jobs:
           set -euo pipefail
           apk="app/build/outputs/apk/release/app-release-unsigned.apk"
           test -f "$apk"
-          mapfile -t native_libs < <(unzip -Z1 "$apk" | grep '^lib/.*\\.so$' | sort)
+          mapfile -t native_libs < <(unzip -Z1 "$apk" | grep '^lib/.*[.]so$' | sort)
           printf 'Native libraries in release APK:\n'
           printf '%s\n' "${native_libs[@]}"
           test "${#native_libs[@]}" -eq 1
