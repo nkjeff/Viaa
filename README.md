@@ -1,0 +1,61 @@
+# Viaa Lite
+
+A deliberately small Android browser inspired by the lightweight feel of Via. This is a fresh implementation; it does not copy Via's source code, assets, or branding.
+
+## Product boundary
+
+The first version focuses on the everyday browser loop:
+
+- Open an HTTP(S) address or search the web from one address bar.
+- Back, forward, refresh, and return to the local start page.
+- Save and open bookmarks.
+- View and clear the local browsing history.
+- Keep the application interface dark-only.
+
+Not included in this first version: accounts, cloud sync, news feeds, ads, extensions, multiple tabs, password storage, and advanced customization. The aim is to keep the core small enough to understand and maintain.
+
+## Technical choices
+
+- **Kotlin + Android Views + Android WebView**: native Android implementation with no cross-platform runtime.
+- **Small layers**: `BrowserActivity` owns screen interactions; `BrowserClients` owns WebView callbacks and navigation policy; `BrowserUrlResolver` handles address/search input; `BrowserRepository` owns local browser data.
+- **Local persistence**: bookmarks and the most recent 100 distinct history entries are stored on-device in app-private preferences. No account or sync service is used.
+- **Network safety**: JavaScript and DOM storage are enabled for modern sites; file/content access and mixed content are disabled; SSL certificate errors are always cancelled; unknown URL schemes are blocked. HTTP pages are supported because this is a browser, but they are not encrypted by the transport.
+- **Dark-only application UI**: the app ships with one dark theme rather than a day/night switch. Website colors remain under the website's control so pages are not forcibly inverted.
+
+## ABI policy
+
+The supported device ABI is **arm64-v8a**. The Gradle NDK filter is set to `arm64-v8a`, and the app checks the device ABI before showing the browser.
+
+The current implementation is Kotlin/JVM and bundles no native `.so` libraries. Android therefore treats its APK as architecture-neutral at the packaging level; the runtime guard enforces the requested arm64-v8a support boundary. Should native code be added later, the ABI filter also limits packaged native libraries to arm64-v8a.
+
+## Build
+
+Open this directory in Android Studio and let Gradle sync. Use JDK 17 and install Android SDK Platform 35. The project uses Android Gradle Plugin 8.7.3 and Kotlin 2.0.21.
+
+Build a debug APK from Android Studio, or use an installed Gradle 8.9 distribution:
+
+```bash
+gradle --no-daemon :app:assembleDebug
+```
+
+The APK is generated at `app/build/outputs/apk/debug/app-debug.apk`.
+
+## Tests
+
+The URL resolver has JVM unit tests covering blank input, HTTPS prefixing, explicit HTTP URLs, search terms, and localhost URLs:
+
+```bash
+gradle --no-daemon :app:testDebugUnitTest
+```
+
+## Maintenance rules
+
+1. Keep WebView configuration and navigation policy out of the activity wherever practical.
+2. Do not add a library for a feature that can be implemented clearly with Android platform APIs.
+3. Any new persisted field must have a documented default and a backward-compatible read path.
+4. Add tests for URL parsing and persistence rules when those areas change.
+5. Keep the supported ABI, dark-only theme, and no-account/no-tracking boundary explicit in code review.
+
+## Current status
+
+This is the initial MVP scaffold. It has not yet been built against an Android SDK or run on a physical device in this environment. Real-device validation is still needed for WebView behavior, system-bar insets, and Android 15/ColorOS-specific behavior.
