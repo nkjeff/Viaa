@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -12,23 +16,67 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+
       - name: Set up JDK 17
         uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
+
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
           packages: platform-tools platforms;android-35 ndk;27.2.12479018 cmake;3.22.1
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.9'
+
       - name: Build and test
         run: gradle --no-daemon :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest
-      - name: Upload debug APK
+
+      - name: Verify release APK ABI
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk="app/build/outputs/apk/release/app-release-unsigned.apk"
+          test -f "$apk"
+          mapfile -t native_libs < <(unzip -Z1 "$apk" | grep '^lib/.*\\.so$' | sort)
+          printf 'Native libraries in release APK:\n'
+          printf '%s\n' "${native_libs[@]}"
+          test "${#native_libs[@]}" -eq 1
+          test "${native_libs[0]}" = "lib/arm64-v8a/libviaa_arch.so"
+
+      - name: Report APK sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          {
+            echo "Viaa Lite 0.2.0 APK sizes"
+            find app/build/outputs/apk -type f -name '*.apk' -printf '%p %s bytes\n' | sort
+          } | tee apk-size-report.txt
+
+      - name: Upload debug APK (signed, for direct testing)
         uses: actions/upload-artifact@v4
         with:
           name: viaa-lite-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload optimized release APK (unsigned)
+        uses: actions/upload-artifact@v4
+        with:
+          name: viaa-lite-release-apk-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload APK size report
+        uses: actions/upload-artifact@v4
+        with:
+          name: viaa-lite-apk-size-report
+          path: apk-size-report.txt
+          if-no-files-found: error
+          retention-days: 30
