@@ -24,9 +24,9 @@ Not included in this first version: accounts, cloud sync, news feeds, ads, exten
 
 ## ABI policy
 
-The supported device ABI is **arm64-v8a**. The Gradle NDK filter is set to `arm64-v8a`, and the app checks the device ABI before showing the browser.
+The supported device ABI is **arm64-v8a**. Gradle sets `abiFilters` to `arm64-v8a` and builds a tiny JNI marker library with the Android NDK. The native library is packaged only for arm64-v8a, so Android's package manager rejects installation on devices that cannot load that ABI. The app also checks the device ABI and the JNI marker at startup.
 
-The current implementation is Kotlin/JVM and bundles no native `.so` libraries. Android therefore treats its APK as architecture-neutral at the packaging level; the runtime guard enforces the requested arm64-v8a support boundary. Should native code be added later, the ABI filter also limits packaged native libraries to arm64-v8a.
+The native marker intentionally has no browser logic. Its only job is to make the APK genuinely ABI-specific without introducing a large native dependency.
 
 ## Build
 
