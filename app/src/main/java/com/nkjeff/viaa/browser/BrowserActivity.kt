@@ -262,7 +262,7 @@ class BrowserActivity : ComponentActivity() {
         val visits = repository.getHistory()
         val labels = visits.map { visit ->
             val title = visit.title.ifBlank { visit.url }
-            "$title\n\${visit.url}"
+            "$title\n" + visit.url
         }.toTypedArray()
 
         val builder = AlertDialog.Builder(this)
