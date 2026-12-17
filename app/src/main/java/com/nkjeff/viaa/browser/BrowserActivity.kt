@@ -37,7 +37,8 @@ class BrowserActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        if (!Build.SUPPORTED_ABIS.contains("arm64-v8a")) {
+        val nativeAbi = runCatching { NativeArchitecture.abi() }.getOrNull()
+        if (!Build.SUPPORTED_ABIS.contains("arm64-v8a") || nativeAbi != "arm64-v8a") {
             Toast.makeText(this, R.string.unsupported_architecture, Toast.LENGTH_LONG).show()
             finish()
             return
