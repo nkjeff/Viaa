@@ -48,6 +48,33 @@ jobs:
           test "${#native_libs[@]}" -eq 1
           test "${native_libs[0]}" = "lib/arm64-v8a/libviaa_arch.so"
 
+      - name: Sign Release APK with a temporary test key
+        shell: bash
+        run: |
+          set -euo pipefail
+          unsigned="app/build/outputs/apk/release/app-release-unsigned.apk"
+          signed="app/build/outputs/apk/release/app-release.apk"
+          keystore="$RUNNER_TEMP/viaa-temporary-test-signing.jks"
+          password="$(openssl rand -hex 24)"
+          keytool -genkeypair -noprompt \
+            -keystore "$keystore" \
+            -storetype JKS \
+            -storepass "$password" \
+            -keypass "$password" \
+            -alias viaa-temporary \
+            -keyalg RSA -keysize 2048 -validity 30 \
+            -dname "CN=Viaa Lite Temporary Test,O=Viaa Lite"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+          test -x "$apksigner"
+          "$apksigner" sign \
+            --ks "$keystore" \
+            --ks-key-alias viaa-temporary \
+            --ks-pass "pass:$password" \
+            --key-pass "pass:$password" \
+            --out "$signed" "$unsigned"
+          "$apksigner" verify --verbose --print-certs "$signed"
+          rm -f "$keystore"
+
       - name: Report APK sizes
         shell: bash
         run: |
@@ -65,7 +92,15 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload optimized release APK (unsigned)
+      - name: Upload temporary-signed Release APK (for testing)
+        uses: actions/upload-artifact@v4
+        with:
+          name: viaa-lite-release-apk-temporary-signed
+          path: app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload original unsigned Release APK
         uses: actions/upload-artifact@v4
         with:
           name: viaa-lite-release-apk-unsigned
