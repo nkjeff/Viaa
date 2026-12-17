@@ -29,12 +29,12 @@ class BrowserRepository(context: Context) {
                 createdAt = System.currentTimeMillis(),
             ),
         )
-        writeArray(KEY_BOOKMARKS, items.toJsonArray())
+        writeArray(KEY_BOOKMARKS, items.toBookmarksJsonArray())
     }
 
     @Synchronized
     fun removeBookmark(url: String) {
-        writeArray(KEY_BOOKMARKS, getBookmarks().filterNot { it.url == url }.toJsonArray())
+        writeArray(KEY_BOOKMARKS, getBookmarks().filterNot { it.url == url }.toBookmarksJsonArray())
     }
 
     @Synchronized
@@ -52,7 +52,7 @@ class BrowserRepository(context: Context) {
                 visitedAt = System.currentTimeMillis(),
             ),
         )
-        writeArray(KEY_HISTORY, visits.take(MAX_HISTORY).toJsonArray())
+        writeArray(KEY_HISTORY, visits.take(MAX_HISTORY).toVisitsJsonArray())
     }
 
     @Synchronized
@@ -98,7 +98,7 @@ class BrowserRepository(context: Context) {
         }
     }
 
-    private fun List<BrowserBookmark>.toJsonArray(): JSONArray = JSONArray().also { array ->
+    private fun List<BrowserBookmark>.toBookmarksJsonArray(): JSONArray = JSONArray().also { array ->
         forEach { bookmark ->
             array.put(
                 JSONObject()
@@ -109,7 +109,7 @@ class BrowserRepository(context: Context) {
         }
     }
 
-    private fun List<BrowserVisit>.toJsonArray(): JSONArray = JSONArray().also { array ->
+    private fun List<BrowserVisit>.toVisitsJsonArray(): JSONArray = JSONArray().also { array ->
         forEach { visit ->
             array.put(
                 JSONObject()
