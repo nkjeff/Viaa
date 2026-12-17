@@ -2,7 +2,6 @@ package com.nkjeff.viaa.browser
 
 import java.net.URI
 import java.net.URLEncoder
-import java.nio.charset.StandardCharsets
 
 /** Converts address-bar input into an HTTP(S) URL or a search URL. */
 object BrowserUrlResolver {
@@ -48,5 +47,5 @@ object BrowserUrlResolver {
     }.getOrDefault(false)
 
     private fun search(query: String): String =
-        SEARCH_URL + URLEncoder.encode(query, StandardCharsets.UTF_8)
+        SEARCH_URL + URLEncoder.encode(query, "UTF-8")
 }
