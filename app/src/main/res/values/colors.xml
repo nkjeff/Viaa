@@ -1,0 +1,9 @@
+<resources>
+    <color name="background">#101114</color>
+    <color name="surface">#191B20</color>
+    <color name="surface_raised">#23262D</color>
+    <color name="text_primary">#F2F3F5</color>
+    <color name="text_secondary">#9AA0AA</color>
+    <color name="accent">#B9C8FF</color>
+    <color name="divider">#292C33</color>
+</resources>
